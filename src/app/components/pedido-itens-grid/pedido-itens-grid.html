@@ -1,0 +1,399 @@
+
+<section
+  class="pedido-itens-container"
+  aria-label="Gerenciamento dos itens do pedido"
+>
+
+  <!-- CARREGAMENTO -->
+  @if (produtosLoading() || itensLoading()) {
+    <p class="feedback feedback-loading" role="status">
+      Carregando produtos e itens do pedido...
+    </p>
+  }
+
+  <!-- ERROS DOS CATÁLOGOS -->
+  @if (produtosError() || itensError()) {
+    <p class="feedback feedback-error" role="alert">
+      {{ produtosError() || itensError() }}
+    </p>
+  }
+
+  <!-- ERRO DE PERSISTÊNCIA -->
+  @if (erro()) {
+    <p class="feedback feedback-error" role="alert">
+      {{ erro() }}
+    </p>
+  }
+
+  <!-- TOTAL PENDENTE -->
+  @if (totalPedidoPendente()) {
+    <div class="total-pendente" role="status">
+
+      <span>
+        Os itens foram alterados, mas o total do pedido
+        precisa ser recalculado.
+      </span>
+
+      <button
+        type="button"
+        class="botao-secundario"
+        [disabled]="salvando()"
+        (click)="recalcularTotalPedido()"
+      >
+        Recalcular total
+      </button>
+
+    </div>
+  }
+
+  <!-- FORMULÁRIO DE INCLUSÃO E EDIÇÃO -->
+  @if (permitirEdicao()) {
+
+    <section
+      class="formulario-itens"
+      aria-labelledby="titulo-formulario-itens"
+    >
+
+      <header class="formulario-itens-header">
+
+        <div>
+          <h4 id="titulo-formulario-itens">
+            {{ itemEmEdicao()
+              ? 'Editar item do pedido'
+              : 'Adicionar item ao pedido'
+            }}
+          </h4>
+
+          <p>
+            Selecione um produto cadastrado e informe
+            quantidade e desconto.
+          </p>
+        </div>
+
+        <!-- ABRIR E FECHAR PAINEL -->
+        <button
+          type="button"
+          class="botao-secundario"
+          [disabled]="
+            salvando() ||
+            produtosLoading() ||
+            itensLoading() ||
+            !!produtosError()
+          "
+          [attr.aria-expanded]="painelProdutosAberto()"
+          aria-controls="painel-lista-produtos"
+          (click)="abrirPainelProdutos()"
+        >
+          @if (painelProdutosAberto()) {
+            Fechar produtos
+          } @else if (produtoSelecionado()) {
+            Trocar produto
+          } @else {
+            Adicionar item
+          }
+        </button>
+
+      </header>
+
+      <!-- LISTA DE PRODUTOS -->
+      @if (painelProdutosAberto()) {
+
+        <section
+          id="painel-lista-produtos"
+          class="painel-produtos"
+          aria-labelledby="titulo-lista-produtos"
+        >
+
+          <div class="painel-produtos-heading">
+
+            <h5 id="titulo-lista-produtos">
+              Produtos cadastrados
+            </h5>
+
+            <span>
+              {{ produtos().length }} produto(s)
+            </span>
+
+          </div>
+
+          @if (produtos().length === 0) {
+
+            <p class="sem-produtos" role="status">
+              Nenhum produto cadastrado.
+            </p>
+
+          } @else {
+
+            <div
+              class="lista-produtos"
+              role="group"
+              aria-label="Selecione um produto"
+            >
+
+              @for (
+                produto of produtos();
+                track produto.id
+              ) {
+
+                <button
+                  type="button"
+                  class="produto-opcao"
+                  [class.produto-selecionado]="
+                    produtoSelecionado()?.id === produto.id
+                  "
+                  [attr.aria-pressed]="
+                    produtoSelecionado()?.id === produto.id
+                  "
+                  [disabled]="salvando()"
+                  (click)="selecionarProduto(produto)"
+                >
+
+                  <span class="produto-opcao-info">
+
+                    <strong>
+                      {{ produto.nome }}
+                    </strong>
+
+                    <small>
+                      Código: {{ produto.id }}
+                    </small>
+
+                  </span>
+
+                  <strong class="produto-opcao-preco">
+                    {{ formatarMoeda(produto.preco) }}
+                  </strong>
+
+                </button>
+
+              }
+
+            </div>
+
+          }
+
+        </section>
+
+      }
+
+      <!-- FORMULÁRIO DO PRODUTO SELECIONADO -->
+      @if (produtoSelecionado(); as produto) {
+
+        <form
+          class="formulario-item"
+          [formGroup]="itemForm"
+          (ngSubmit)="adicionarItem()"
+        >
+
+          <!-- RESUMO DO PRODUTO -->
+          <div class="produto-selecionado-resumo">
+
+            <span>Produto selecionado</span>
+
+            <strong>{{ produto.nome }}</strong>
+
+            <span>
+              {{ formatarMoeda(produto.preco) }}
+              por unidade
+            </span>
+
+          </div>
+
+          <div class="campos-item">
+
+            <!-- QUANTIDADE -->
+            <div class="campo">
+
+              <label for="produto-quantidade">
+                Quantidade
+              </label>
+
+              <input
+                id="produto-quantidade"
+                type="number"
+                min="0.001"
+                step="0.001"
+                formControlName="quantidade"
+                required
+                [attr.aria-invalid]="
+                  itemForm.controls.quantidade.touched &&
+                  itemForm.controls.quantidade.invalid
+                "
+              />
+
+              @if (
+                itemForm.controls.quantidade.touched &&
+                itemForm.controls.quantidade.invalid
+              ) {
+
+                <p class="erro" role="alert">
+                  Informe uma quantidade maior que zero.
+                </p>
+
+              }
+
+            </div>
+
+            <!-- DESCONTO -->
+            <div class="campo">
+
+              <label for="produto-desconto">
+                Desconto do item (R$)
+              </label>
+
+              <input
+                id="produto-desconto"
+                type="number"
+                min="0"
+                step="0.01"
+                formControlName="desconto"
+                required
+                [attr.aria-invalid]="
+                  itemForm.controls.desconto.touched &&
+                  (
+                    itemForm.controls.desconto.invalid ||
+                    descontoMaiorQueTotal()
+                  )
+                "
+              />
+
+              @if (
+                itemForm.controls.desconto.touched &&
+                itemForm.controls.desconto.invalid
+              ) {
+
+                <p class="erro" role="alert">
+                  Informe um desconto igual ou maior que zero.
+                </p>
+
+              } @else if (
+                itemForm.controls.desconto.touched &&
+                descontoMaiorQueTotal()
+              ) {
+
+                <p class="erro" role="alert">
+                  O desconto não pode superar
+                  o valor bruto do item.
+                </p>
+
+              }
+
+            </div>
+
+            <!-- SUBTOTAL -->
+            <div class="campo">
+
+              <label for="produto-subtotal">
+                Subtotal
+              </label>
+
+              <input
+                id="produto-subtotal"
+                type="text"
+                readonly
+                [value]="
+                  subtotalAtual() === null
+                    ? ''
+                    : formatarMoeda(subtotalAtual())
+                "
+              />
+
+            </div>
+
+          </div>
+
+          <!-- AÇÕES -->
+          
+<div class="acoes-formulario-item">
+
+  <button
+    type="submit"
+    [disabled]="
+      !permitirEdicao() ||
+      salvando() ||
+      itensLoading() ||
+      produtosLoading() ||
+      !!produtosError()
+    "
+  >
+    @if (salvando()) {
+      Salvando...
+    } @else if (itemEmEdicao()) {
+      Salvar alterações
+    } @else {
+      Confirmar inclusão
+    }
+  </button>
+
+  <button
+    type="button"
+    class="botao-secundario"
+    [disabled]="salvando()"
+    (click)="cancelarEdicao()"
+  >
+    Cancelar
+  </button>
+
+</div>
+
+
+        </form>
+
+      }
+
+    </section>
+
+  }
+
+  <!-- AG GRID -->
+  <section
+    class="grade-itens-pedido"
+    aria-labelledby="titulo-grade-itens"
+  >
+
+    <header class="grade-itens-header">
+
+      <div>
+
+        <h4 id="titulo-grade-itens">
+          Itens cadastrados no pedido
+        </h4>
+
+        <p>
+          {{ rotuloContagemItens() }}
+        </p>
+
+      </div>
+
+    </header>
+
+    @if (pedidoId() !== null && itens().length === 0 && !itensLoading()) {
+
+      <p class="sem-itens" role="status">
+        Nenhum item foi adicionado a este pedido.
+      </p>
+
+    }
+
+    @if (isBrowser) {
+
+      <ag-grid-angular
+        class="grid-itens"
+        aria-label="Itens do pedido"
+        [theme]="theme"
+        [rowData]="itens()"
+        [columnDefs]="colunas()"
+        [defaultColDef]="definicaoPadrao"
+        [rowSelection]="selecaoLinha()"
+        [getRowId]="getRowId"
+        (rowDataUpdated)="aoAtualizarGrid()"
+        (selectionChanged)="
+          selecionarLinha($event.api.getSelectedRows())
+        "
+      />
+
+    }
+
+  </section>
+
+</section>

@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function autenticado() {
+      return request.auth != null;
+    }
+
+    function perfilSemSenha() {
+      return !('senha' in request.resource.data) && !('pass' in request.resource.data);
+    }
+
+    match /erp_clientes/{documento} {
+      allow read, write: if autenticado();
+    }
+
+    match /erp_produtos/{documento} {
+      allow read, write: if autenticado();
+    }
+
+    match /erp_pedidos/{documento} {
+      allow read, write: if autenticado();
+    }
+
+    match /erp_workflow_pedidos/{documento} {
+      allow read, write: if autenticado();
+    }
+
+    match /erp_itens_pedido/{documento} {
+      allow read, write: if autenticado();
+    }
+
+    match /erp_usuarios/{uid} {
+      allow read: if autenticado() && request.auth.uid == uid;
+      allow delete: if autenticado() && request.auth.uid == uid;
+      allow create, update: if autenticado()
+        && request.auth.uid == uid
+        && perfilSemSenha();
+    }
+
+    match /erp_sequences/{colecao} {
+      allow read, write: if autenticado()
+        && colecao in ['erp_clientes', 'erp_produtos', 'erp_pedidos', 'erp_itens_pedido'];
+    }
+  }
+}

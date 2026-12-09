@@ -1,0 +1,213 @@
+<section class="cadastro-page" aria-labelledby="titulo-produtos">
+  <h2 id="titulo-produtos">Cadastro de Produtos</h2>
+
+  <div class="workspace" [class.with-ficha]="fichaVisivel()">
+    <section class="panel lista-panel" aria-labelledby="lista-produtos-titulo">
+      <header class="panel-header">
+        <div>
+          <h3 id="lista-produtos-titulo">Produtos</h3>
+          <p>Selecione um produto para abrir sua ficha.</p>
+        </div>
+        <button
+          class="botao-novo"
+          type="button"
+          [disabled]="catalogoProdutos.loading()"
+          (click)="novoProduto()"
+        >
+          Novo produto
+        </button>
+      </header>
+
+      @if (catalogoProdutos.loading()) {
+        <p role="status">Carregando produtos...</p>
+      }
+
+      @if (catalogoProdutos.error() || erroPersistencia()) {
+        <p role="alert">{{ erroPersistencia() || catalogoProdutos.error() }}</p>
+      }
+
+      @if (isBrowser) {
+        <ag-grid-angular
+          class="grid-produtos"
+          aria-label="Lista de produtos"
+          [theme]="gridTheme"
+          [rowData]="produtosGrid()"
+          [getRowId]="obterIdLinha"
+          [columnDefs]="colunasProdutos"
+          [defaultColDef]="definicaoPadraoColunas"
+          [rowSelection]="selecaoLinha"
+          (gridReady)="aoIniciarGrid($event.api)"
+        />
+      }
+    </section>
+
+    @if (fichaVisivel()) {
+      <section class="panel ficha-panel" aria-labelledby="ficha-produto-titulo">
+        <header class="panel-header">
+          <h3 id="ficha-produto-titulo">
+            {{ modoProduto() === 'inserir' ? 'Novo produto' : 'Alterar produto' }}
+          </h3>
+          <button
+            class="botao-fechar"
+            type="button"
+            aria-label="Fechar ficha do produto"
+            (click)="fecharFicha()"
+          >
+            Fechar
+          </button>
+        </header>
+
+        <form [formGroup]="produtosForm" (ngSubmit)="produtos()">
+          <div class="dados-produtos">
+            <div class="foto-container">
+              <img [src]="imagemAtual()" class="foto-usuario" alt="Imagem do produto" />
+              <button
+                class="botao-editar-imagem"
+                type="button"
+                aria-label="Selecionar outra imagem do produto"
+                title="Selecionar outra imagem"
+                (click)="entradaImagem.click()"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+                  <path
+                    d="M4 16.5V20h3.5L18.8 8.7l-3.5-3.5L4 16.5Zm17.7-10.2a.9.9 0 0 0 0-1.3l-2.2-2.2a.9.9 0 0 0-1.3 0l-1.7 1.7L20 7.9l1.7-1.6Z"
+                  />
+                </svg>
+              </button>
+              <input
+                #entradaImagem
+                class="entrada-imagem"
+                type="file"
+                accept="image/png"
+                aria-label="Arquivo PNG do produto"
+                (change)="atualizarImagem($event)"
+              />
+            </div>
+            @if (erroImagem()) {
+              <p class="erro-imagem" role="alert">{{ erroImagem() }}</p>
+            }
+
+            <div class="campos-descr">
+              <div class="campo">
+                <label for="codigoProduto">Código (ID):</label>
+                <input
+                  id="codigoProduto"
+                  type="text"
+                  formControlName="id"
+                  readonly
+                  aria-readonly="true"
+                />
+              </div>
+
+              <div class="campo">
+                <label for="produto">Descrição:</label>
+                <input
+                  id="produto"
+                  type="text"
+                  formControlName="descricao"
+                  placeholder="Digite a descrição do produto"
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="campos-precos">
+                <div class="campo">
+                  <label for="precoCusto">Preço de Custo (R$):</label>
+                  <input
+                    id="precoCusto"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    formControlName="precoCusto"
+                    placeholder="0,00"
+                    required
+                    [attr.aria-invalid]="produtosForm.controls.precoCusto.touched && produtosForm.controls.precoCusto.invalid"
+                  />
+                  @if (produtosForm.controls.precoCusto.touched && produtosForm.controls.precoCusto.invalid) {
+                    <p class="erro" role="alert">Informe um preço de custo igual ou maior que zero.</p>
+                  }
+                </div>
+
+                <div class="campo">
+                  <label for="preco">Preço Venda (R$):</label>
+                  <input
+                    id="preco"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    formControlName="preco"
+                    placeholder="0,00"
+                    required
+                    [attr.aria-invalid]="produtosForm.controls.preco.touched && produtosForm.controls.preco.invalid"
+                  />
+                  @if (produtosForm.controls.preco.touched && produtosForm.controls.preco.invalid) {
+                    <p class="erro" role="alert">Informe um preço igual ou maior que zero.</p>
+                  }
+                </div>
+              </div>
+
+              <fieldset class="grupo-unidades">
+                <legend>Unidade</legend>
+                <div class="opcoes-unidade" formArrayName="opcoes">
+                  @for (unidade of unidades; track unidade; let indice = $index) {
+                    <label class="opcao-unidade" [for]="'unidade-' + indice">
+                      <input
+                        [id]="'unidade-' + indice"
+                        type="checkbox"
+                        [formControlName]="indice"
+                      />
+                      <span>{{ unidade }}</span>
+                    </label>
+                  }
+                </div>
+              </fieldset>
+
+              <div class="campos-estoque-fabricante">
+                <div class="campo">
+                  <label for="estoque">Estoque:</label>
+                  <input
+                    id="estoque"
+                    type="number"
+                    min="0"
+                    formControlName="estoque"
+                    placeholder="0"
+                    [attr.aria-invalid]="produtosForm.controls.estoque.touched && produtosForm.controls.estoque.invalid"
+                  />
+                </div>
+
+                <div class="campo">
+                  <label for="fabr">Código do fabricante:</label>
+                  <input
+                    id="fabr"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="10"
+                    formControlName="fabr"
+                    placeholder="0000000000"
+                    [attr.aria-invalid]="produtosForm.controls.fabr.touched && produtosForm.controls.fabr.invalid"
+                  />
+                  @if (produtosForm.controls.fabr.touched && produtosForm.controls.fabr.invalid) {
+                    <p class="erro" role="alert">Informe até 10 dígitos numéricos.</p>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="acoes">
+            <button
+              type="submit"
+              [disabled]="catalogoProdutos.loading()"
+            >
+              {{ modoProduto() === 'inserir' ? 'Inserir produto' : 'Alterar produto' }}
+            </button>
+            <button type="button" (click)="cancelar()">Cancelar</button>
+            @if (produtoSelecionado()) {
+              <button type="button" (click)="excluirProduto()">Excluir produto</button>
+            }
+          </div>
+        </form>
+      </section>
+    }
+  </div>
+</section>

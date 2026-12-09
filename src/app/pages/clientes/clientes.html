@@ -1,0 +1,150 @@
+<section class="cadastro-page" aria-labelledby="titulo-clientes">
+  <h2 id="titulo-clientes">Cadastro de Clientes</h2>
+
+  <div class="workspace" [class.with-ficha]="fichaVisivel()">
+    <section class="panel lista-panel" aria-labelledby="lista-clientes-titulo">
+      <header class="panel-header">
+        <div>
+          <h3 id="lista-clientes-titulo">Clientes</h3>
+          <p>Selecione um cliente para abrir sua ficha.</p>
+        </div>
+        <button
+          class="botao-novo"
+          type="button"
+          [disabled]="catalogoClientes.loading()"
+          (click)="novoCliente()"
+        >
+          Novo cliente
+        </button>
+      </header>
+
+      @if (catalogoClientes.loading()) {
+        <p role="status">Carregando clientes...</p>
+      }
+
+      @if (catalogoClientes.error() || erroPersistencia()) {
+        <p role="alert">{{ erroPersistencia() || catalogoClientes.error() }}</p>
+      }
+
+      <div class="busca-clientes">
+        <label for="buscar-clientes">Buscar clientes:</label>
+        <div class="campo-busca">
+          <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+            <path
+              d="M10.8 3a7.8 7.8 0 1 0 4.8 13.95l4.23 4.22 1.41-1.41-4.22-4.23A7.8 7.8 0 0 0 10.8 3Zm0 2a5.8 5.8 0 1 1 0 11.6 5.8 5.8 0 0 1 0-11.6Z"
+            />
+          </svg>
+          <input
+            id="buscar-clientes"
+            type="search"
+            placeholder="Nome, e-mail, telefone, CPF ou ID"
+            autocomplete="off"
+            [value]="termoBusca()"
+            (input)="atualizarBusca($event)"
+          />
+        </div>
+      </div>
+
+      @if (isBrowser) {
+        <ag-grid-angular
+          class="grid-clientes"
+          aria-label="Lista de clientes"
+          [theme]="gridTheme"
+          [rowData]="clientesFiltrados()"
+          [columnDefs]="colunasClientes"
+          [defaultColDef]="definicaoPadraoColunas"
+          [rowSelection]="selecaoLinha"
+          (selectionChanged)="selecionarCliente($event.api.getSelectedRows()[0])"
+          (rowClicked)="selecionarCliente($event.data)"
+        />
+      }
+    </section>
+
+    @if (fichaVisivel()) {
+      <section class="panel ficha-panel" aria-labelledby="ficha-cliente-titulo">
+        <header class="panel-header">
+          <h3 id="ficha-cliente-titulo">
+            {{ clienteSelecionado() ? 'Editar cliente' : 'Novo cliente' }}
+          </h3>
+          <button
+            class="botao-fechar"
+            type="button"
+            aria-label="Fechar ficha do cliente"
+            (click)="fecharFicha()"
+          >
+            Fechar
+          </button>
+        </header>
+
+        <form [formGroup]="clientesForm" (ngSubmit)="clientes()">
+          <div class="dados-clientes">
+            <div class="foto-container">
+              <img [src]="imagemAtual()" class="foto-cliente" alt="Imagem do cliente" />
+              <button
+                class="botao-editar-imagem"
+                type="button"
+                aria-label="Selecionar outra imagem do cliente"
+                title="Selecionar outra imagem"
+                (click)="entradaImagem.click()"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  focusable="false"
+                >
+                  <path
+                    d="M4 16.5V20h3.5L18.8 8.7l-3.5-3.5L4 16.5Zm17.7-10.2a.9.9 0 0 0 0-1.3l-2.2-2.2a.9.9 0 0 0-1.3 0l-1.7 1.7L20 7.9l1.7-1.6Z"
+                  />
+                </svg>
+              </button>
+              <input
+                #entradaImagem
+                class="entrada-imagem"
+                type="file"
+                accept="image/png"
+                aria-label="Arquivo PNG do cliente"
+                (change)="atualizarImagem($event)"
+              />
+            </div>
+            @if (erroImagem()) {
+              <p class="erro-imagem" role="alert">{{ erroImagem() }}</p>
+            }
+
+            <div class="campos-clientes">
+              <div class="campo">
+                <label for="nome">Nome:</label>
+                <input id="nome" type="text" formControlName="nome" autocomplete="name" />
+              </div>
+
+              <div class="campo">
+                <label for="email">E-mail:</label>
+                <input id="email" type="email" formControlName="email" autocomplete="email" />
+              </div>
+
+              <div class="campo">
+                <label for="telefone">Telefone:</label>
+                <input
+                  id="telefone"
+                  type="tel"
+                  inputmode="tel"
+                  maxlength="19"
+                  placeholder="+55 (27) 99999-9999"
+                  formControlName="telefone"
+                  autocomplete="tel"
+                  (input)="formatarTelefone($event)"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="acoes">
+            <button type="submit" [disabled]="catalogoClientes.loading()">Salvar Cliente</button>
+            @if (clienteSelecionado()) {
+              <button type="button" (click)="excluirCliente()">Excluir cliente</button>
+            }
+          </div>
+        </form>
+      </section>
+    }
+  </div>
+</section>

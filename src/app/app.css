@@ -1,0 +1,251 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  color: #24213a;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  min-height: 100vh;
+  background: #f7f6fa;
+}
+
+.sidebar {
+  padding: 1.5rem 1rem;
+  background: #211b3c;
+  color: #fff;
+}
+
+.sidebar.authenticated {
+  background: #eff6ff;
+  color: #213751;
+}
+
+.brand {
+  display: block;
+  margin: 0 0 2rem;
+  padding: 0.5rem;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sidebar nav {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.sidebar nav a {
+  display: block;
+  padding: 0.8rem 1rem;
+  border-radius: 0.5rem;
+  color: #e7e3f2;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sidebar.authenticated .brand {
+  color: #213751;
+}
+
+.sidebar.authenticated nav a {
+  color: #294663;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+  background: #4741a1;
+  color: #fff;
+}
+
+.sidebar.authenticated nav a:hover,
+.sidebar.authenticated nav a.active {
+  background: #0b3a66;
+  color: #fff;
+}
+
+.sidebar a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.content {
+  min-width: 0;
+  padding: 1.5rem clamp(1rem, 4vw, 3rem);
+}
+
+.content-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.5rem;
+  margin: 0 auto;
+  max-width: 1000px;
+}
+
+.content-heading {
+  min-width: 0;
+}
+
+.content-header h1 {
+  margin: 0 0 0.4rem;
+  color: #38205f;
+  font-size: 1.75rem;
+}
+
+.content-header p {
+  margin: 0;
+  color: #625c70;
+}
+
+.content-header .auth-message.authenticated {
+  color: #187a35;
+}
+
+.content-header .auth-message.unauthenticated {
+  color: #b42318;
+}
+
+.usuario-logado {
+  display: grid;
+  min-width: 7rem;
+  justify-items: center;
+  gap: 0.25rem;
+  text-align: center;
+}
+
+.usuario-avatar {
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid #d5e4f4;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.usuario-nome {
+  max-width: 10rem;
+  overflow-wrap: anywhere;
+  color: #213751;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.erro-perfil {
+  max-width: 12rem;
+  color: #9e0e0e;
+  font-size: 0.75rem;
+}
+
+.logout-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: #49376a;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.logout-action svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: currentColor;
+}
+
+.logout-action:hover {
+  background: #e4edf7;
+}
+
+.logout-action:focus-visible,
+.logout-dialog button:focus-visible {
+  outline: 3px solid #3d6f9f;
+  outline-offset: 3px;
+}
+
+.logout-dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: 1px solid #d7dce5;
+  border-radius: 0.75rem;
+  box-shadow: 0 12px 40px rgb(22 35 52 / 25%);
+}
+
+.logout-dialog::backdrop {
+  background: rgb(20 28 40 / 45%);
+}
+
+.logout-dialog h2 {
+  margin: 0 0 1.25rem;
+  color: #213751;
+  font-size: 1.2rem;
+}
+
+.logout-dialog-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.logout-dialog button {
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.logout-dialog button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.logout-cancelar {
+  background: #eef1f5;
+  color: #213751;
+}
+
+.logout-confirmar {
+  background: #265480;
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+    align-content: start;
+  }
+
+  .sidebar {
+    padding: 0.75rem;
+  }
+
+  .brand {
+    margin: 0 0 0.5rem;
+  }
+
+  .sidebar nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .content {
+    padding: 1.25rem 0.75rem;
+  }
+
+  .content-header {
+    gap: 0.75rem;
+  }
+
+  .usuario-logado {
+    min-width: 5rem;
+  }
+}

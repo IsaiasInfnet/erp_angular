@@ -1,0 +1,84 @@
+<section class="faturamento-page" aria-labelledby="faturamento-titulo">
+  <header class="faturamento-header">
+    <div>
+      <h2 id="faturamento-titulo">Faturamento do pedido</h2>
+      @if (pedido()) {
+        <p>Pedido #{{ pedidoId }}</p>
+      }
+    </div>
+    <a routerLink="/pedidos">Voltar aos pedidos</a>
+  </header>
+
+  @if (carregando()) {
+    <p role="status">Carregando pedido...</p>
+  }
+
+  @if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+  }
+
+  @if (!pedidoIdValido) {
+    <p class="erro" role="alert">Identificador de pedido inválido.</p>
+  } @else if (!carregando() && !pedido()) {
+    <p role="status">O pedido solicitado não foi encontrado.</p>
+  } @else if (pedido(); as atual) {
+    <article class="faturamento-card">
+      <dl class="resumo-pedido">
+        <div>
+          <dt>Cliente</dt>
+          <dd>{{ cliente()?.nome ?? 'Cliente não encontrado' }}</dd>
+        </div>
+        <div>
+          <dt>Etapa atual</dt>
+          <dd>{{ etapaRotulo() }}</dd>
+        </div>
+        <div>
+          <dt>Total</dt>
+          <dd>{{ formatarMoeda(atual.valorPedido) }}</dd>
+        </div>
+      </dl>
+
+      <h3>Itens do pedido</h3>
+      @if (itens().length > 0) {
+        <div class="tabela-conteiner">
+          <table>
+            <caption>
+              Produtos e valores do pedido
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Produto</th>
+                <th scope="col">Quantidade</th>
+                <th scope="col">Preço unitário</th>
+                <th scope="col">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of itens(); track item.id) {
+                <tr>
+                  <td>{{ item.produtoNome || 'Produto #' + item.produtoId }}</td>
+                  <td>{{ item.Quant }}</td>
+                  <td>{{ formatarMoeda(item.precoUnit) }}</td>
+                  <td>{{ formatarMoeda(item.subTotal) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p>Este pedido ainda não possui itens.</p>
+      }
+
+      @if (etapa() !== 'em_separacao') {
+        <p class="aviso" role="status">
+          O faturamento fica disponível após a etapa de separação. O pedido ainda não foi alterado.
+        </p>
+      } @else {
+        <p class="aviso" role="status">
+          A emissão fiscal não está configurada neste sistema. Esta tela é apenas uma conferência:
+          não emite nota, não registra faturamento e não altera a etapa do pedido.
+        </p>
+      }
+    </article>
+  }
+</section>

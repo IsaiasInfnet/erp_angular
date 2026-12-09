@@ -1,0 +1,127 @@
+<section class="workflow-page" aria-labelledby="workflow-titulo">
+  <header class="workflow-header">
+    <div>
+      <h2 id="workflow-titulo">Workflow de Pedidos</h2>
+      <p>Acompanhe as etapas, valide os pedidos e registre as aprovações.</p>
+    </div>
+    <a class="link-pedidos" routerLink="/pedidos">Abrir cadastro de pedidos</a>
+  </header>
+
+  @if (carregando()) {
+    <p role="status">Carregando pedidos e etapas...</p>
+  }
+
+  @if (erro()) {
+    <p class="mensagem erro" role="alert">{{ erro() }}</p>
+  }
+
+  @if (!carregando() && pedidos().length === 0) {
+    <p class="mensagem" role="status">Nenhum pedido cadastrado para acompanhar.</p>
+  }
+
+  <div class="lista-workflow">
+    @for (linha of pedidos(); track linha.pedido.id) {
+      <article class="pedido-card" [attr.aria-labelledby]="'pedido-titulo-' + linha.pedido.id">
+        <header class="pedido-header">
+          <div>
+            <h3 [id]="'pedido-titulo-' + linha.pedido.id">Pedido #{{ linha.pedido.id }}</h3>
+            <p>{{ linha.cliente?.nome ?? 'Cliente não encontrado' }}</p>
+          </div>
+          <strong class="valor-pedido">{{ formatarMoeda(linha.pedido.valorPedido) }}</strong>
+        </header>
+
+        <ol class="etapas" [attr.aria-label]="'Etapas do pedido ' + linha.pedido.id">
+          @for (etapa of etapas; track etapa.id; let indice = $index) {
+            <li
+              [class.concluida]="etapaConcluida(linha.etapa, indice)"
+              [class.atual]="linha.etapa === etapa.id"
+              [attr.aria-current]="linha.etapa === etapa.id ? 'step' : null"
+            >
+              <span class="etapa-indicador">{{ indice + 1 }}</span>
+              <span>{{ etapa.rotulo }}</span>
+            </li>
+          }
+        </ol>
+
+        <p class="resumo-itens">
+          {{ linha.itens.length }} item(ns) | {{ linha.workflow?.reservas?.length ?? 0 }} produto(s)
+          com estoque reservado
+        </p>
+
+        @if (linha.etapa === 'em_analise') {
+          <p class="aviso-comercial">
+            As condições comerciais não têm regras parametrizadas no sistema; a aprovação registra o
+            usuário autenticado responsável pela revisão.
+          </p>
+        }
+
+        @if (linha.workflow?.problemasAnalise?.length) {
+          <ul class="problemas-analise" aria-label="Pendências encontradas na análise">
+            @for (problema of linha.workflow?.problemasAnalise; track problema) {
+              <li>{{ problema }}</li>
+            }
+          </ul>
+        }
+
+        @if (linha.workflow?.aprovadoPor) {
+          <p class="responsavel">Aprovado por: {{ linha.workflow?.aprovadoPor }}</p>
+        }
+
+        @if (mensagemPedido(linha.pedido.id)) {
+          <p class="mensagem" role="status">{{ mensagemPedido(linha.pedido.id) }}</p>
+        }
+
+        <footer class="acoes-pedido">
+          @switch (linha.etapa) {
+            @case ('criado') {
+              <button
+                type="button"
+                [disabled]="operacaoEmAndamento() !== null || carregando()"
+                (click)="analisarPedido(linha.pedido.id)"
+              >
+                {{
+                  operacaoEmAndamento() === linha.pedido.id ? 'Analisando...' : 'Analisar pedido'
+                }}
+              </button>
+            }
+            @case ('em_analise') {
+              <button
+                type="button"
+                [disabled]="operacaoEmAndamento() !== null || carregando()"
+                (click)="aprovarPedido(linha.pedido.id)"
+              >
+                {{ operacaoEmAndamento() === linha.pedido.id ? 'Validando...' : 'Aprovar pedido' }}
+              </button>
+            }
+            @case ('aprovado') {
+              <button
+                type="button"
+                [disabled]="operacaoEmAndamento() !== null || carregando()"
+                (click)="iniciarSeparacao(linha.pedido.id)"
+              >
+                Iniciar separação
+              </button>
+            }
+            @case ('em_separacao') {
+              <a class="botao-acao" [routerLink]="['/pedidos', linha.pedido.id, 'faturamento']">
+                Faturamento
+              </a>
+            }
+            @case ('faturado') {
+              <button
+                type="button"
+                [disabled]="operacaoEmAndamento() !== null || carregando()"
+                (click)="concluirPedido(linha.pedido.id)"
+              >
+                Concluir pedido
+              </button>
+            }
+            @case ('concluido') {
+              <span class="etapa-final">Pedido encerrado</span>
+            }
+          }
+        </footer>
+      </article>
+    }
+  </div>
+</section>

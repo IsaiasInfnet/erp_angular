@@ -1,0 +1,44 @@
+<main class="dashboard" aria-labelledby="dashboard-titulo">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Visão geral</p>
+      <h2 id="dashboard-titulo">Dashboard</h2>
+      <p class="page-description">Bem-vindo ao painel de gestão</p>
+    </div>
+
+    <button class="botao-novo-pedido" type="button">+ Novo Pedido</button>
+  </header>
+
+  <section class="indicadores-grid" aria-label="Indicadores do negócio">
+    @for (item of indicadores(); track item.titulo) {
+      <article [class]="'indicador-card indicador-card-' + item.cor">
+        <div class="indicador-cabecalho">
+          <span>{{ item.titulo }}</span>
+          <span class="indicador-icone" aria-hidden="true">
+            <i class="bi {{ item.icone }}"></i>
+          </span>
+        </div>
+
+        <p class="indicador-valor">{{ item.valor }}</p>
+        <p class="indicador-status">{{ item.status }}</p>
+      </article>
+    }
+  </section>
+
+  <section class="painel painel-grafico" aria-labelledby="vendas-mensais-titulo">
+    <header class="painel-cabecalho">
+      <div>
+        <p class="eyebrow">Desempenho</p>
+        <h3 id="vendas-mensais-titulo">Vendas mensais</h3>
+      </div>
+      <span class="periodo-grafico">Últimos 12 meses</span>
+    </header>
+    <div
+      class="grafico-placeholder"
+      role="img"
+      aria-label="Espaço reservado para o gráfico de vendas mensais"
+    >
+      Gráfico de vendas com Chart.js
+    </div>
+  </section>
+</main>

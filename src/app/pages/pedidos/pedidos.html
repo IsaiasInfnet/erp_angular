@@ -1,0 +1,306 @@
+<section class="pedidos-page" aria-labelledby="pedidos-titulo">
+  <header class="page-heading">
+    <div class="heading-content">
+      <span class="page-kicker">Gestão comercial</span>
+      <h1 id="pedidos-titulo">Pedidos</h1>
+      <p class="page-description">
+        Consulte os pedidos cadastrados ou crie um novo pedido.
+      </p>
+    </div>
+    <div class="page-actions">
+      <a class="button button-secondary" routerLink="/erp_workflow">
+        Acompanhar workflow
+      </a>
+      <button
+        class="button button-primary"
+        type="button"
+        [disabled]="catalogoPedidos.loading()"
+        (click)="novoPedido()"
+      >
+        <span class="button-symbol" aria-hidden="true">+</span>
+        Novo pedido
+      </button>
+    </div>
+  </header>
+
+  @if (aguardeVisivel()) {
+    <div class="loading-overlay" role="status" aria-live="polite">
+      <span class="loading-spinner" aria-hidden="true"></span>
+      <span>Aguarde...</span>
+    </div>
+  }
+
+  @if (
+    catalogoPedidos.error() ||
+    workflowPedidos.error()
+  ) {
+    <p class="feedback feedback-error" role="alert">
+      {{
+        catalogoPedidos.error() ||
+          workflowPedidos.error()
+      }}
+    </p>
+  }
+
+  @if (erroPersistencia()) {
+    <p class="feedback feedback-error" role="alert">{{ erroPersistencia() }}</p>
+  }
+
+  <div
+    class="workspace"
+    [class.with-ficha]="fichaVisivel()"
+    [attr.aria-busy]="aguardeVisivel()"
+  >
+    <section class="panel lista-panel" aria-labelledby="lista-pedidos-titulo">
+      <header class="panel-header">
+        <div class="panel-heading-copy">
+          <span class="section-kicker">Consulta</span>
+          <h2 id="lista-pedidos-titulo">Pedidos cadastrados</h2>
+          <p>Selecione um pedido para consultar ou editar seus dados.</p>
+        </div>
+        @if (pedidoSelecionado(); as pedido) {
+          <span class="selection-indicator">
+            <span class="selection-dot" aria-hidden="true"></span>
+            Pedido #{{ pedido.id }} selecionado
+          </span>
+        }
+      </header>
+
+      <div class="grades-layout">
+        <div
+          class="grade-pedidos-area"
+          #areaGradePedidos
+          [style.height.px]="pedidoSelecionado() ? alturaAtualGridPedidos() : null"
+        >
+          @if (isBrowser) {
+            <ag-grid-angular
+              class="grid-pedidos"
+              aria-label="Lista de pedidos"
+              [theme]="gridTheme"
+              [rowData]="pedidosGrid()"
+              [columnDefs]="colunasPedidos"
+              [defaultColDef]="definicaoPadraoColunas"
+              [rowSelection]="selecaoLinha"
+              (selectionChanged)="selecionarPedidoNaGrid($event.api.getSelectedRows()[0])"
+            />
+          }
+          @if (pedidosGrid().length === 0 && !catalogoPedidos.loading()) {
+            <div class="empty-grid">
+              <span class="empty-grid-icon" aria-hidden="true">▤</span>
+              <strong>Nenhum pedido cadastrado</strong>
+              <p>Crie um pedido para começar a acompanhar os itens e o andamento.</p>
+              <button class="button button-primary button-small" type="button" (click)="novoPedido()">
+                Novo pedido
+              </button>
+            </div>
+          }
+        </div>
+
+        <div
+          class="grid-splitter"
+          role="separator"
+          aria-label="Redimensionar lista de pedidos e detalhes"
+          aria-orientation="horizontal"
+          aria-valuemin="125"
+          [attr.aria-valuenow]="alturaAtualGridPedidos()"
+          [attr.aria-valuemax]="alturaMaximaGridPedidos()"
+          tabindex="0"
+          (pointerdown)="iniciarRedimensionamento($event)"
+          (pointermove)="redimensionarGrades($event)"
+          (pointerup)="finalizarRedimensionamento($event)"
+          (pointercancel)="finalizarRedimensionamento($event)"
+          (keydown)="redimensionarPeloTeclado($event)"
+        ></div>
+
+        @if (fichaVisivel()) {
+        <section class="panel ficha-panel" aria-labelledby="ficha-pedido-titulo">
+          <header class="ficha-header">
+            <div>
+              <span class="section-kicker">Dados do pedido</span>
+              <h2 id="ficha-pedido-titulo">
+                {{ pedidoSelecionado() ? 'Editar pedido' : 'Novo pedido' }}
+              </h2>
+              <p>Informe o cliente, a data de emissão e o valor do pedido.</p>
+            </div>
+            <button
+              class="button-close"
+              type="button"
+              aria-label="Fechar ficha do pedido"
+              (click)="fecharFicha()"
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          </header>
+
+          @if (!pedidoEditavel()) {
+            <div class="protected-notice" role="status">
+              <span aria-hidden="true">!</span>
+              <div>
+                <strong>Pedido protegido</strong>
+                <p>Este pedido está em uma etapa do workflow que não permite alterações.</p>
+              </div>
+            </div>
+          }
+
+          <form class="pedido-form" [formGroup]="pedidoForm" (ngSubmit)="vincularCliente()">
+            <section class="form-section" aria-labelledby="dados-cliente-titulo">
+              <div class="form-section-heading">
+                <span class="form-section-number" aria-hidden="true">01</span>
+                <div>
+                  <h3 id="dados-cliente-titulo">Cliente</h3>
+                  <p>Selecione um cliente já cadastrado.</p>
+                </div>
+              </div>
+
+              <div class="campo">
+                <label for="clienteId">
+                  Cliente <span class="required-marker" aria-hidden="true">*</span>
+                </label>
+                <select
+                  id="clienteId"
+                  formControlName="clienteId"
+                  required
+                  [attr.aria-invalid]="pedidoForm.controls.clienteId.touched && pedidoForm.controls.clienteId.invalid"
+                  aria-describedby="cliente-ajuda"
+                >
+                  <option [ngValue]="null" disabled>Selecione um cliente</option>
+                  @for (cliente of clientes(); track cliente.id) {
+                    <option [ngValue]="cliente.id">{{ cliente.nome }} — {{ cliente.email }}</option>
+                  }
+                </select>
+                <span id="cliente-ajuda" class="field-hint">
+                  @if (clientes().length === 0) {
+                    Cadastre um cliente antes de criar o pedido.
+                  } @else {
+                    O pedido será vinculado ao cliente selecionado.
+                  }
+                </span>
+                @if (pedidoForm.controls.clienteId.touched && pedidoForm.controls.clienteId.invalid) {
+                  <p class="erro" role="alert">Selecione um cliente da lista.</p>
+                }
+              </div>
+
+              @if (clienteVinculado(); as cliente) {
+                <div class="client-confirmation" role="status">
+                  <span class="confirmation-icon" aria-hidden="true">✓</span>
+                  <div>
+                    <small>Cliente vinculado</small>
+                    <strong>{{ cliente.nome }}</strong>
+                  </div>
+                </div>
+              } @else if (clientes().length === 0) {
+                <div class="empty-client">
+                  <strong>Nenhum cliente disponível</strong>
+                  <p>Cadastre um cliente antes de salvar o pedido.</p>
+                </div>
+              }
+            </section>
+
+            <section class="form-section" aria-labelledby="dados-pedido-titulo">
+              <div class="form-section-heading">
+                <span class="form-section-number" aria-hidden="true">02</span>
+                <div>
+                  <h3 id="dados-pedido-titulo">Data e valor</h3>
+                  <p>Confira a data de emissão e informe o valor do pedido.</p>
+                </div>
+              </div>
+
+              <div class="campos-data">
+                <div class="campo">
+                  <label for="dataEmis">
+                    Data de emissão <span class="required-marker" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="dataEmis"
+                    type="text"
+                    placeholder="dd/mm/aaaa hh:mm"
+                    formControlName="dataEmis"
+                    required
+                    [attr.aria-invalid]="pedidoForm.controls.dataEmis.touched && pedidoForm.controls.dataEmis.invalid"
+                    aria-describedby="data-emissao-ajuda"
+                  />
+                  <span id="data-emissao-ajuda" class="field-hint">Formato: dd/mm/aaaa hh:mm</span>
+                  @if (pedidoForm.controls.dataEmis.touched && pedidoForm.controls.dataEmis.invalid) {
+                    <p class="erro" role="alert">Informe uma data de emissão válida.</p>
+                  }
+                </div>
+              </div>
+
+              <div class="campo campo-valor-pedido">
+                <label for="valorPedido">Valor do Pedido:</label>
+                <input
+                  id="valorPedido"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  formControlName="valorPedido"
+                  [attr.aria-invalid]="pedidoForm.controls.valorPedido.touched && pedidoForm.controls.valorPedido.invalid"
+                />
+                @if (pedidoForm.controls.valorPedido.touched && pedidoForm.controls.valorPedido.invalid) {
+                  <p class="erro" role="alert">Informe um valor igual ou maior que zero.</p>
+                }
+              </div>
+            </section>
+
+            <div class="form-actions">
+              <button
+                class="button button-primary button-submit"
+                type="submit"
+                [disabled]="!pedidoEditavel() || catalogoPedidos.loading()"
+              >
+                {{ pedidoSelecionado() ? 'Salvar alterações' : 'Salvar pedido' }}
+                <span aria-hidden="true">→</span>
+              </button>
+              @if (pedidoSelecionado()) {
+                <button
+                  class="button button-danger"
+                  type="button"
+                  [disabled]="!pedidoEditavel() || catalogoPedidos.loading()"
+                  (click)="excluirPedido()"
+                >
+                  Excluir pedido
+                </button>
+              }
+            </div>
+          </form>
+        </section>
+        }
+
+        <section class="itens-panel" aria-labelledby="itens-pedido-titulo">
+          <header class="itens-header">
+            @if (pedidoSelecionado(); as pedido) {
+              <div>
+                <span class="section-kicker">Detalhamento</span>
+                <h3 id="itens-pedido-titulo">Itens do pedido #{{ pedido.id }}</h3>
+                <p>
+                  Cliente #{{ pedido.clienteId }}
+                  <strong>·</strong>
+                  Total: {{ pedido.valorPedido | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+                </p>
+              </div>
+            } @else {
+              <div>
+              <span class="section-kicker">Detalhamento</span>
+                <h3 id="itens-pedido-titulo">Itens do pedido</h3>
+                <p>Selecione um pedido acima para visualizar seus itens.</p>
+              </div>
+            }
+          </header>
+
+          @if (pedidoSelecionado() && !pedidoEditavel()) {
+            <div class="protected-footer" role="status">
+              Este pedido está em uma etapa protegida e não pode mais ser alterado.
+            </div>
+          }
+          <app-pedido-itens-grid
+            [pedidoId]="pedidoSelecionado()?.id ?? null"
+            [permitirEdicao]="pedidoSelecionado() ? pedidoEditavel() : false"
+            (pedidoAtualizado)="atualizarPedidoSelecionado($event)"
+            (gridAtualizada)="confirmarGridItensAtualizada($event)"
+          />
+        </section>
+      </div>
+
+    </section>
+  </div>
+</section>

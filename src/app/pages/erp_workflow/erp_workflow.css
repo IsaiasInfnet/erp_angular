@@ -1,0 +1,193 @@
+:host {
+  display: block;
+}
+
+.workflow-page {
+  max-width: 1400px;
+  margin: 2rem auto;
+}
+
+.workflow-header,
+.pedido-header,
+.acoes-pedido {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.workflow-header {
+  margin-bottom: 1.25rem;
+}
+
+.workflow-header h2 {
+  margin: 0 0 0.4rem;
+  color: #38205f;
+  font-size: 1.6rem;
+}
+
+.workflow-header p,
+.pedido-header p,
+.resumo-itens,
+.responsavel {
+  margin: 0.35rem 0 0;
+  color: #625c70;
+}
+
+.lista-workflow {
+  display: grid;
+  gap: 1rem;
+}
+
+.pedido-card {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid #eeeaf5;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 24px rgb(31 20 55 / 8%);
+}
+
+.pedido-header h3 {
+  margin: 0;
+  color: #38205f;
+}
+
+.valor-pedido {
+  color: #213751;
+}
+
+.etapas {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 1.25rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.etapas li {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  color: #625c70;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.etapa-indicador {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 2px solid #c8c1d3;
+  border-radius: 50%;
+  background: #fff;
+  font-weight: 700;
+}
+
+.etapas li.atual {
+  color: #213751;
+  font-weight: 700;
+}
+
+.etapas li.atual .etapa-indicador {
+  border-color: #0571ec;
+  background: #0571ec;
+  color: #fff;
+}
+
+.etapas li.concluida .etapa-indicador {
+  border-color: #187a35;
+  background: #187a35;
+  color: #fff;
+}
+
+.aviso-comercial,
+.mensagem {
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: #f3f6fb;
+  color: #334155;
+}
+
+.problemas-analise {
+  margin: 0.75rem 0;
+  padding-left: 1.5rem;
+  color: #9e0e0e;
+}
+
+.erro {
+  color: #9e0e0e;
+}
+
+.acoes-pedido {
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.acoes-pedido button,
+.botao-acao,
+.link-pedidos {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #0571ec;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.acoes-pedido button:hover,
+.botao-acao:hover,
+.link-pedidos:hover {
+  background: #1f3c5c;
+}
+
+.acoes-pedido button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.acoes-pedido button:focus-visible,
+.botao-acao:focus-visible,
+.link-pedidos:focus-visible {
+  outline: 3px solid #38205f;
+  outline-offset: 2px;
+}
+
+.etapa-final {
+  padding: 0.5rem 0;
+  color: #187a35;
+  font-weight: 700;
+}
+
+@media (max-width: 850px) {
+  .etapas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .workflow-page {
+    margin: 1rem 0;
+  }
+
+  .workflow-header {
+    flex-direction: column;
+  }
+
+  .pedido-header {
+    flex-wrap: wrap;
+  }
+
+  .etapas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
