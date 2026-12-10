@@ -1,4 +1,15 @@
-# ErpCompany
+# ErpCompany - Projeto de Avaliação de Angular : 
+E-mail	
+isaias.santos@al.infnet.edu.br
+
+Escola	
+Faculdade Infnet
+
+Último Bloco	
+Engenharia Front-end com Typescript e Angular [26E4-26E4]
+*Como finalização da Pós.
+Classe	
+PGLLMO01C0-24-L1
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.30.
 
