@@ -1,10 +1,14 @@
 # ErpCompany - Projeto de Avaliação de Angular : 
-E-mail Aluno: isaias.santos@al.infnet.edu.br
+Aluno: Isaias Luiz Furtado Santos
+E-mail: isaias.santos@al.infnet.edu.br
+Professor: Kennedy Carvalho
+
+git: https://github.com/IsaiasInfnet/erp_angular.git
 
 Escola: Faculdade Infnet
 
-Último Bloco do curso de Pós:	 
-*Como finalização da Pós, houve a substituição da última matéria:
+Último Bloco do curso de Pós MIT Desenvolvimento Mobile	 
+*Como finalização da Pós, houve a substituição da última matéria para:
 Engenharia Front-end com Typescript e Angular [26E4-26E4]
 
 Classe	: PGLLMO01C0-24-L1
