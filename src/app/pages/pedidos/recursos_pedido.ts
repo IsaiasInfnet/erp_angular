@@ -10,10 +10,7 @@ import { Pedidos as Pedido } from '../../models/pedidos.model';
 import { ClientesCatalogoService } from '../../services/clientes-catalogo.service';
 import { PedidosCatalogoService } from '../../services/pedidos-catalogo.service';
 import { firebaseErrorMessage } from '../../shared/firebase-error';
-import {
-  converterDataHoraLocal,
-  formatarDataHoraLocal,
-} from './pedido-data.utils';
+import { converterDataHoraLocal } from './pedido-data.utils';
 
 @Injectable()
 export class RecursosPedido {

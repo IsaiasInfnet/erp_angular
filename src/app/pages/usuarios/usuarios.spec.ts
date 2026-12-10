@@ -20,6 +20,14 @@ describe('UsuariosPage', () => {
       imagemUrl: string,
     ) => Promise<PerfilUsuario>
   >;
+  let cadastrarUsuarioAdicional: Mock<
+    (
+      usuario: string,
+      email: string,
+      telefone: string,
+      senha: string,
+    ) => Promise<PerfilUsuario>
+  >;
   let navegarPara: Mock<(url: string) => Promise<boolean>>;
   const imagemTeste = 'data:image/png;base64,dGVzdGU=';
 
@@ -39,6 +47,17 @@ describe('UsuariosPage', () => {
       imagemUrl,
     }));
     navegarPara = vi.fn(async () => true);
+    cadastrarUsuarioAdicional = vi.fn(async (
+      usuario: string,
+      email: string,
+      telefone: string,
+    ): Promise<PerfilUsuario> => ({
+      id: 'uid-novo',
+      usuario,
+      email,
+      telefone,
+      imagemUrl: '/images/profess_isaias.png',
+    }));
 
     await TestBed.configureTestingModule({
       imports: [UsuariosPage],
@@ -56,6 +75,7 @@ describe('UsuariosPage', () => {
           provide: UsuariosFirebaseService,
           useValue: {
             cadastrar,
+            cadastrarUsuarioAdicional,
             entrar: vi.fn(),
             buscarPerfil: vi.fn(async () => null),
             atualizarPerfil: vi.fn(),
@@ -77,6 +97,9 @@ describe('UsuariosPage', () => {
   });
 
   it('should preview and include the selected PNG when registering a user', async () => {
+    component.alternarModo();
+    fixture.detectChanges();
+
     const linhaIdentificacao = fixture.nativeElement.querySelector('.usuario-identificacao');
     expect(linhaIdentificacao?.querySelector('.foto-container')).not.toBeNull();
     expect(linhaIdentificacao?.querySelector('label[for="usuario"]')?.textContent)
@@ -121,6 +144,72 @@ describe('UsuariosPage', () => {
     expect(fixture.nativeElement.querySelector('h3')?.textContent).toContain('Entrar');
     expect(fixture.nativeElement.querySelector('button[type="submit"]')?.textContent)
       .toContain('Entrar');
+  });
+
+  it('should open and cancel the new-user form without changing the current profile', async () => {
+    usuarioAutenticado.set({ uid: 'uid-atual', email: 'atual@example.com' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const botaoNovoUsuario = fixture.nativeElement.querySelector(
+      '.botao-novo-usuario',
+    ) as HTMLButtonElement | null;
+    expect(botaoNovoUsuario?.textContent).toContain('Novo usuário');
+    botaoNovoUsuario?.click();
+    fixture.detectChanges();
+
+    expect(component.novoUsuarioVisivel()).toBe(true);
+    expect(fixture.nativeElement.querySelector('#novoEmail')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('#email')).toBeNull();
+
+    component.novoUsuarioForm.patchValue({
+      usuario: 'Cadastro cancelado',
+      email: 'cancelado@example.com',
+      telefone: '11999999999',
+      senha: 'senha-segura',
+    });
+    const botaoCancelar = fixture.nativeElement.querySelector(
+      '.botao-cancelar',
+    ) as HTMLButtonElement;
+    botaoCancelar.click();
+    fixture.detectChanges();
+
+    expect(component.novoUsuarioVisivel()).toBe(false);
+    expect(component.novoUsuarioForm.getRawValue()).toEqual({
+      usuario: '',
+      email: '',
+      telefone: '',
+      senha: '',
+    });
+    expect(fixture.nativeElement.querySelector('#email')).not.toBeNull();
+    expect(usuarioAutenticado()?.uid).toBe('uid-atual');
+  });
+
+  it('should create an additional user and keep the current session active', async () => {
+    usuarioAutenticado.set({ uid: 'uid-atual', email: 'atual@example.com' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    component.abrirNovoUsuario();
+    component.novoUsuarioForm.setValue({
+      usuario: 'Novo usuário',
+      email: 'novo@example.com',
+      telefone: '11988887777',
+      senha: 'senha-segura',
+    });
+
+    await component.cadastrarNovoUsuario();
+
+    expect(cadastrarUsuarioAdicional).toHaveBeenCalledWith(
+      'Novo usuário',
+      'novo@example.com',
+      '11988887777',
+      'senha-segura',
+    );
+    expect(component.novoUsuarioVisivel()).toBe(false);
+    expect(component.status()).toContain('Sua sessão permanece ativa');
+    expect(usuarioAutenticado()?.uid).toBe('uid-atual');
+    expect(navegarPara).not.toHaveBeenCalled();
   });
 
 });

@@ -6,6 +6,7 @@ import { ItensPedido } from '../../models/itensped.model';
 import { ClientesCatalogoService } from '../../services/clientes-catalogo.service';
 import { Pedidos } from './pedidos';
 import { configurarPedidosTeste } from './pedidosTeste.fixture';
+import { vi } from 'vitest';
 
 registerLocaleData(localePtBr, 'pt-BR');
 
@@ -175,6 +176,33 @@ describe('Pedidos - pedidosTeste', () => {
 
     component.redimensionarPeloTeclado(new KeyboardEvent('keydown', { key: 'Home' }));
     expect(component.alturaGridPedidos()).toBe(125);
+  });
+
+  it('should resize the pedido grid using pointer controls', () => {
+    const separator = {
+      setPointerCapture: vi.fn(),
+      hasPointerCapture: vi.fn(() => true),
+      releasePointerCapture: vi.fn(),
+    };
+    const createPointerEvent = (clientY: number): PointerEvent =>
+      ({
+        button: 0,
+        clientY,
+        pointerId: 7,
+        currentTarget: separator,
+        preventDefault: vi.fn(),
+      }) as unknown as PointerEvent;
+
+    component.alturaGridPedidos.set(200);
+    component.iniciarRedimensionamento(createPointerEvent(100));
+    component.redimensionarGrades(createPointerEvent(135));
+
+    expect(component.alturaGridPedidos()).toBe(235);
+    expect(separator.setPointerCapture).toHaveBeenCalledWith(7);
+
+    component.finalizarRedimensionamento(createPointerEvent(135));
+
+    expect(separator.releasePointerCapture).toHaveBeenCalledWith(7);
   });
 
   it('should show a validation error when no customer is selected', async () => {

@@ -33,6 +33,7 @@ export class UsuariosPage {
   private requisicaoPerfil = 0;
 
   readonly modo = signal<'cadastro' | 'login'>('login');
+  readonly novoUsuarioVisivel = signal(false);
   readonly perfil = signal<PerfilUsuario | null>(null);
   readonly carregando = signal(false);
   readonly status = signal('');
@@ -45,6 +46,12 @@ export class UsuariosPage {
     email: ['', [Validators.required, Validators.email]],
     telefone: [''],
     senha: ['', Validators.required],
+  });
+  readonly novoUsuarioForm = this.formBuilder.group({
+    usuario: ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]],
+    telefone: [''],
+    senha: ['', [Validators.required, Validators.minLength(6)]],
   });
 
   constructor() {
@@ -157,6 +164,48 @@ export class UsuariosPage {
       await this.usuariosFirebase.entrar(email, senha);
       this.status.set('Autenticação realizada com sucesso.');
       await this.router.navigateByUrl('/clientes');
+    } catch (error: unknown) {
+      this.erro.set(firebaseErrorMessage(error));
+    } finally {
+      this.carregando.set(false);
+    }
+  }
+
+  abrirNovoUsuario(): void {
+    this.novoUsuarioForm.reset();
+    this.novoUsuarioVisivel.set(true);
+    this.erro.set('');
+    this.status.set('');
+  }
+
+  cancelarNovoUsuario(): void {
+    this.novoUsuarioVisivel.set(false);
+    this.novoUsuarioForm.reset();
+    this.erro.set('');
+    this.status.set('');
+  }
+
+  async cadastrarNovoUsuario(): Promise<void> {
+    if (this.novoUsuarioForm.invalid) {
+      this.novoUsuarioForm.markAllAsTouched();
+      return;
+    }
+
+    const dados = this.novoUsuarioForm.getRawValue();
+    this.carregando.set(true);
+    this.erro.set('');
+    this.status.set('');
+
+    try {
+      await this.usuariosFirebase.cadastrarUsuarioAdicional(
+        dados.usuario,
+        dados.email,
+        dados.telefone,
+        dados.senha,
+      );
+      this.novoUsuarioVisivel.set(false);
+      this.novoUsuarioForm.reset();
+      this.status.set('Novo usuário cadastrado. Sua sessão permanece ativa.');
     } catch (error: unknown) {
       this.erro.set(firebaseErrorMessage(error));
     } finally {

@@ -1,8 +1,10 @@
 import { Injectable, inject } from '@angular/core';
+import { deleteApp, initializeApp } from 'firebase/app';
 import {
   EmailAuthProvider,
   createUserWithEmailAndPassword,
   deleteUser,
+  getAuth,
   reauthenticateWithCredential,
   signInWithEmailAndPassword,
   signOut,
@@ -10,6 +12,7 @@ import {
 import {
   deleteDoc,
   doc,
+  getFirestore,
   getDoc,
   serverTimestamp,
   setDoc,
@@ -70,6 +73,56 @@ export class UsuariosFirebaseService {
     this.firebase.currentUser.set(credential.user);
     this.firebase.perfilUsuario.set(perfil);
     return perfil;
+  }
+
+  async cadastrarUsuarioAdicional(
+    usuario: string,
+    email: string,
+    telefone: string,
+    senha: string,
+  ): Promise<PerfilUsuario> {
+    const appSecundaria = initializeApp(
+      this.firebase.options,
+      `erp-user-registration-${Date.now()}`,
+    );
+    const authSecundario = getAuth(appSecundaria);
+
+    try {
+      const credential = await createUserWithEmailAndPassword(
+        authSecundario,
+        email,
+        senha,
+      );
+      const imagemUrl = IMAGEM_PADRAO_USUARIO;
+      const perfil: PerfilUsuario = {
+        id: credential.user.uid,
+        usuario,
+        email: credential.user.email ?? email,
+        telefone,
+        imagemUrl,
+      };
+
+      await setDoc(
+        doc(getFirestore(appSecundaria), FIREBASE_COLLECTIONS.usuarios, perfil.id),
+        {
+          usuario: perfil.usuario,
+          email: perfil.email,
+          telefone: perfil.telefone,
+          imagemUrl: perfil.imagemUrl,
+          criadoEm: serverTimestamp(),
+        },
+      );
+
+      return perfil;
+    } finally {
+      try {
+        if (authSecundario.currentUser) {
+          await signOut(authSecundario);
+        }
+      } finally {
+        await deleteApp(appSecundaria);
+      }
+    }
   }
 
   async entrar(email: string, senha: string): Promise<void> {

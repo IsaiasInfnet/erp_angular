@@ -15,10 +15,6 @@ import { FirestoreCollectionRepository } from './firestore-collection.repository
 import { PedidosWorkflowService } from './pedidos-workflow.service';
 import { indexarItensPedido } from '../shared/pedidos-itens-index';
 
-// =====================================================
-// DECODIFICAÇÃO DO PEDIDO
-// =====================================================
-
 function decodePedido(
   snapshot: QueryDocumentSnapshot<DocumentData>,
 ): Pedido {
@@ -50,10 +46,6 @@ function decodePedido(
 
 }
 
-// =====================================================
-// CODIFICAÇÃO DO PEDIDO
-// =====================================================
-
 function encodePedido(pedido: Pedido): DocumentData {
 
   return {
@@ -66,10 +58,6 @@ function encodePedido(pedido: Pedido): DocumentData {
   };
 
 }
-
-// =====================================================
-// DECODIFICAÇÃO DOS ITENS
-// =====================================================
 
 function decodeItemPedido(
   snapshot: QueryDocumentSnapshot<DocumentData>,
@@ -91,10 +79,6 @@ function decodeItemPedido(
 
 }
 
-// =====================================================
-// CODIFICAÇÃO DOS ITENS
-// =====================================================
-
 function encodeItemPedido(
   item: ItensPedido,
 ): DocumentData {
@@ -112,10 +96,6 @@ function encodeItemPedido(
   };
 
 }
-
-// =====================================================
-// SERVIÇO
-// =====================================================
 
 @Injectable({
   providedIn: 'root',
@@ -191,19 +171,11 @@ export class PedidosCatalogoService {
   readonly itensError =
     this.itensRepository.error.asReadonly();
 
-  // =====================================================
-  // SELEÇÃO DO PEDIDO
-  // =====================================================
-
   selecionarPedido(pedidoId: number | null): void {
 
     this.estadoPedidoSelecionadoId.set(pedidoId);
 
   }
-
-  // =====================================================
-  // SALVAR PEDIDO
-  // =====================================================
 
   async salvarPedido(pedido: Pedido): Promise<Pedido> {
 
@@ -218,10 +190,6 @@ export class PedidosCatalogoService {
     return this.pedidosRepository.salvar(pedido);
 
   }
-
-  // =====================================================
-  // EXCLUIR PEDIDO
-  // =====================================================
 
   async excluirPedido(pedido: Pedido): Promise<void> {
 
@@ -244,11 +212,6 @@ export class PedidosCatalogoService {
     }
 
   }
-
-  // =====================================================
-  // SALVAR ITEM DO PEDIDO
-  // =====================================================
-
   
 async salvarItemPedido(item: ItensPedido): Promise<ItensPedido> {
 
@@ -287,11 +250,6 @@ async salvarItemPedido(item: ItensPedido): Promise<ItensPedido> {
   return this.itensRepository.salvar(item);
 }
   
-
-  // =====================================================
-  // EXCLUIR ITEM DO PEDIDO
-  // =====================================================
-
   async excluirItemPedido(id: number): Promise<void> {
 
     if (!Number.isSafeInteger(id) || id <= 0) {

@@ -53,33 +53,20 @@ export class PedidoItensGrid {
   readonly itensLoading = this.catalogoPedidos.itensLoading;
   readonly itensError = this.catalogoPedidos.itensError;
 
-
-  // =====================================================
-  // PAINEL DE PRODUTOS
-  // =====================================================
-
   abrirPainelProdutos(): void {
     if (
-      !this.permitirEdicao() ||
-      this.salvando() ||
-      this.produtosLoading() ||
-      this.itensLoading() ||
-      !!this.produtosError()
+      !this.permitirEdicao() ||  this.salvando() ||  this.produtosLoading() ||
+      this.itensLoading() || !!this.produtosError()
     ) {
       return;
     }
 
-    // Abre ou fecha o painel.
     this.painelProdutosAberto.update(aberto => !aberto);
   }
 
   fecharPainelProdutos(): void {
     this.painelProdutosAberto.set(false);
   }
-
-  // =====================================================
-  // SELEÇÃO DE PRODUTO
-  // =====================================================
 
   selecionarProduto(produto: Produto): void {
     if (
@@ -101,8 +88,8 @@ export class PedidoItensGrid {
 
     this.produtoSelecionado.set(produto);
 
-    // Ao incluir, solicita uma nova quantidade.
-    // Ao editar, preserva os valores já informados.
+    // Ao incluir, solicita uma nova quantidade. Ao editar preserva
+    
     if (!editando) {
       this.itemForm.controls.quantidade.reset(null);
       this.itemForm.controls.desconto.setValue(0);
@@ -512,8 +499,6 @@ editarItem(item: ItensPedido): void {
       .find((pedido) => pedido.id === pedidoId);
   }
 
-
-
 private async salvarTotalPedido(
   pedido: Pedido,
   itens: readonly ItensPedido[] = this.itens()
@@ -540,8 +525,6 @@ private async salvarTotalPedido(
 
   return this.catalogoPedidos.salvarPedido(atualizado);
 }
-
-
 
 private limparFormulario(): void {
 

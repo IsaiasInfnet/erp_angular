@@ -11,6 +11,17 @@
     </p>
   } @else if (firebase.currentUser()) {
     <p>Conta autenticada: {{ firebase.currentUser()?.email }}</p>
+    @if (!novoUsuarioVisivel()) {
+      <button
+        class="botao-novo-usuario"
+        type="button"
+        [disabled]="carregando()"
+        (click)="abrirNovoUsuario()"
+      >
+        <span aria-hidden="true">+</span>
+        Novo usuário
+      </button>
+    }
     @if (firebase.authError()) {
       <p class="erro" role="alert">{{ firebase.authError() }}</p>
     }
@@ -20,7 +31,79 @@
     @if (status()) {
       <p role="status">{{ status() }}</p>
     }
-    @if (carregando()) {
+    @if (novoUsuarioVisivel()) {
+      <form
+        [formGroup]="novoUsuarioForm"
+        (ngSubmit)="cadastrarNovoUsuario()"
+        aria-labelledby="novo-usuario-titulo"
+      >
+        <h3 id="novo-usuario-titulo">Novo usuário</h3>
+        <div class="campo">
+          <label for="novoUsuario">Usuário <span>(obrigatório)</span></label>
+          <input
+            id="novoUsuario"
+            type="text"
+            formControlName="usuario"
+            autocomplete="username"
+            required
+            [attr.aria-invalid]="novoUsuarioForm.controls.usuario.touched && novoUsuarioForm.controls.usuario.invalid"
+          />
+          @if (novoUsuarioForm.controls.usuario.touched && novoUsuarioForm.controls.usuario.invalid) {
+            <p class="erro" role="alert">Informe o nome do usuário.</p>
+          }
+        </div>
+        <div class="campo">
+          <label for="novoEmail">E-mail <span>(obrigatório)</span></label>
+          <input
+            id="novoEmail"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            required
+            [attr.aria-invalid]="novoUsuarioForm.controls.email.touched && novoUsuarioForm.controls.email.invalid"
+          />
+          @if (novoUsuarioForm.controls.email.touched && novoUsuarioForm.controls.email.invalid) {
+            <p class="erro" role="alert">Informe um e-mail válido.</p>
+          }
+        </div>
+        <div class="campo">
+          <label for="novoTelefone">Telefone</label>
+          <input
+            id="novoTelefone"
+            type="tel"
+            formControlName="telefone"
+            autocomplete="tel"
+          />
+        </div>
+        <div class="campo">
+          <label for="novaSenha">Senha <span>(obrigatório)</span></label>
+          <input
+            id="novaSenha"
+            type="password"
+            formControlName="senha"
+            autocomplete="new-password"
+            required
+            [attr.aria-invalid]="novoUsuarioForm.controls.senha.touched && novoUsuarioForm.controls.senha.invalid"
+          />
+          @if (novoUsuarioForm.controls.senha.touched && novoUsuarioForm.controls.senha.invalid) {
+            <p class="erro" role="alert">Informe uma senha com pelo menos 6 caracteres.</p>
+          }
+        </div>
+        <div class="acoes">
+          <button type="submit" [disabled]="carregando()">
+            {{ carregando() ? 'Cadastrando...' : 'Cadastrar usuário' }}
+          </button>
+          <button
+            class="botao-cancelar"
+            type="button"
+            [disabled]="carregando()"
+            (click)="cancelarNovoUsuario()"
+          >
+            Cancelar
+          </button>
+        </div>
+      </form>
+    } @else if (carregando()) {
       <p role="status">Carregando perfil...</p>
     } @else {
       <form [formGroup]="usuarioForm" (ngSubmit)="salvarPerfil()">
