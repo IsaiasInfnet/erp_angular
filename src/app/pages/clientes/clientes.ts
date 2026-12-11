@@ -52,7 +52,7 @@ export class Clientes {
   });
   readonly clienteSelecionado = signal<Cliente | null>(null);
   readonly fichaVisivel = signal(false);
-  readonly imagemAtual = signal('/images/profess_isaias.png');
+  readonly imagemAtual = signal('/images/users.png');
   readonly erroImagem = signal('');
   readonly erroPersistencia = signal('');
   readonly selecaoLinha = { mode: 'singleRow' as const };
@@ -88,7 +88,7 @@ export class Clientes {
   novoCliente(): void {
     this.requisicaoImagem += 1;
     this.clienteSelecionado.set(null);
-    this.imagemAtual.set('/images/profess_isaias.png');
+    this.imagemAtual.set('/images/users.png');
     this.erroImagem.set('');
     this.clientesForm.reset();
     this.fichaVisivel.set(true);
@@ -208,7 +208,7 @@ export class Clientes {
     this.requisicaoImagem += 1;
     this.fichaVisivel.set(false);
     this.clienteSelecionado.set(null);
-    this.imagemAtual.set('/images/profess_isaias.png');
+    this.imagemAtual.set('/images/users.png');
     this.erroImagem.set('');
     this.clientesForm.reset();
   }

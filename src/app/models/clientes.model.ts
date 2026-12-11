@@ -7,6 +7,6 @@ export class Cliente {
     public cpf: string,
     public kind: string,
     public dataInsert: Date,
-    public imagemUrl: string = '/images/profess_isaias.png',
+    public imagemUrl: string = '/images/users.png',
   ) {}
 }

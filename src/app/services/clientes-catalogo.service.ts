@@ -61,7 +61,7 @@ function decodeCliente(snapshot: QueryDocumentSnapshot<DocumentData>): Cliente {
     String(data['cpf'] ?? ''),
     String(data['kind'] ?? ''),
     date,
-    String(data['imagemUrl'] ?? '/images/profess_isaias.png'),
+    String(data['imagemUrl'] ?? '/images/users.png'),
   );
 }
 

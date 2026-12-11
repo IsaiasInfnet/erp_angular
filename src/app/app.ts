@@ -44,7 +44,7 @@ export class App {
   readonly imagemUsuario = computed(() =>
     this.perfilDoUsuarioAtual()?.imagemUrl
     || this.firebase.currentUser()?.photoURL
-    || '/images/profess_isaias.png',
+    || '/images/users.png',
   );
   readonly dialogLogout = viewChild<ElementRef<HTMLDialogElement>>('dialogLogout');
   readonly erroLogout = signal('');

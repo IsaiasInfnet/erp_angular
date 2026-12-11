@@ -56,7 +56,7 @@ describe('UsuariosPage', () => {
       usuario,
       email,
       telefone,
-      imagemUrl: '/images/profess_isaias.png',
+      imagemUrl: '/images/users.png',
     }));
 
     await TestBed.configureTestingModule({

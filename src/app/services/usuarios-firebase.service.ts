@@ -22,7 +22,7 @@ import { FirebaseConfigService } from './firebase-config.service';
 import { FIREBASE_COLLECTIONS } from './firebase-collections';
 import { FirebaseStorageService } from './firebase-storage.service';
 
-export const IMAGEM_PADRAO_USUARIO = '/images/profess_isaias.png';
+export const IMAGEM_PADRAO_USUARIO = '/images/users.png';
 
 export interface PerfilUsuario {
   id: string;

@@ -71,7 +71,7 @@ describe('App', () => {
     expect(compiled.querySelector('.sidebar')?.classList.contains('authenticated')).toBe(true);
     expect(compiled.querySelector('.usuario-nome')?.textContent).toContain('test@example.com');
     expect(compiled.querySelector('.usuario-avatar')?.getAttribute('src'))
-      .toBe('/images/profess_isaias.png');
+      .toBe('/images/users.png');
     expect(compiled.querySelector('.logout-action')?.textContent).toContain('Logout');
     expect(Array.from(compiled.querySelectorAll('nav a')).map((link) => link.textContent?.trim()))
       .toEqual(['Clientes', 'Produtos', 'Pedidos', 'Workflow Pedidos', 'Dashboard', 'Usuários']);
