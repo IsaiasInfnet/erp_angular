@@ -28,6 +28,14 @@ Firestore rules allow the selected policy of authenticated ERP users sharing bus
 Each user can access only their own profile document. Review the rules before deployment if the
 organization's access policy changes.
 
+## Decisões técnicas e boas práticas
+
+- **Componentes standalone e rotas lazy:** reduzem acoplamento e carregam cada tela sob demanda.
+- **Signals, RxJS e injeção de dependência:** mantêm a UI reativa e isolam serviços para facilitar testes.
+- **Firestore com transações:** gera IDs sem colisões em cadastros simultâneos; imagens ficam no Storage.
+- **HttpClient com `provideHttpClient(withFetch())`:** usa a integração HTTP do Angular e oferece suporte a SSR.
+- **IA como apoio:** sugestões são verificadas contra código e testes; IA pode errar e não substitui revisão humana.
+
 ## Development server
 
 To start a local development server, run:

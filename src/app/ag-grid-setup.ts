@@ -2,20 +2,23 @@
 import { themeQuartz as quartzBase } from 'ag-grid-community';
 
 import {
+  ClientSideRowModelApiModule,
   ClientSideRowModelModule,
   DateFilterModule,
   ModuleRegistry,
   NumberFilterModule,
+  RowApiModule,
   RowSelectionModule,
   TextFilterModule,
-   
 } from 'ag-grid-community';
 
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
+  ClientSideRowModelApiModule,
   TextFilterModule,
   NumberFilterModule,
   DateFilterModule,
+  RowApiModule,
   RowSelectionModule,
 ]);
 

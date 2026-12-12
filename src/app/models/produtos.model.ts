@@ -8,7 +8,7 @@ export class Produto {
     public estoque: number,
     public unidade: string,
     public fabr: string,
-    public imagemUrl: string = '/images/horti_fruit.png',
+    public imagemUrl: string = '/images/horti-fruit.png',
     public estoqueReservado: number = 0,
   ) {}
 }

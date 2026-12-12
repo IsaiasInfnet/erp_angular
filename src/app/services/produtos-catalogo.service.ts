@@ -16,7 +16,7 @@ function decodeProduto(snapshot: QueryDocumentSnapshot<DocumentData>): Produto {
     Number(data['estoque']),
     String(data['unidade']),
     String(data['fabr']),
-    String(data['imagemUrl'] ?? '/images/horti_fruit.png'),
+    String(data['imagemUrl'] ?? '/images/horti-fruit.png'),
     Number(data['estoqueReservado'] ?? 0),
   );
 }

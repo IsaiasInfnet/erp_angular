@@ -42,7 +42,7 @@ export class Produtos {
   readonly produtosGrid = this.catalogoProdutos.produtos;
   readonly produtoSelecionado = signal<Produto | null>(null);
   readonly fichaVisivel = signal(false);
-  readonly imagemAtual = signal('/images/horti_fruit.png');
+  readonly imagemAtual = signal('/images/horti-fruit.png');
   readonly erroImagem = signal('');
   readonly erroPersistencia = signal('');
   readonly selecaoLinha = { mode: 'singleRow' as const };
@@ -153,7 +153,7 @@ export class Produtos {
     this.modoProduto.set('inserir');
     this.produtoSelecionado.set(null);
 
-    this.imagemAtual.set('/images/horti_fruit.png');
+    this.imagemAtual.set('/images/horti-fruit.png');
     this.erroImagem.set('');
     this.erroPersistencia.set('');
 
@@ -350,7 +350,7 @@ export class Produtos {
     this.requisicaoImagem += 1;
     this.fichaVisivel.set(false);
     this.produtoSelecionado.set(null);
-    this.imagemAtual.set('/images/horti_fruit.png');
+    this.imagemAtual.set('/images/horti-fruit.png');
     this.erroImagem.set('');
     this.produtosForm.reset();
   }
