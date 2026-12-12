@@ -1,0 +1,50 @@
+
+<section class="cotacoes-container" aria-labelledby="cotacoes-titulo">
+  <header class="cotacoes-header">
+    <div>
+      <h2 id="cotacoes-titulo">Cotação das moedas</h2>
+      <p>Consulte os valores atualizados das moedas.</p>
+    </div>
+    <button
+      type="button"
+      (click)="consultar()"
+      [disabled]="carregando()"
+      aria-label="Atualizar cotações das moedas"
+    >
+      {{ carregando() ? 'Consultando...' : 'Atualizar cotações' }}
+    </button>
+  </header>
+
+  @if (carregando()) {
+    <p class="feedback" role="status">Consultando cotações...</p>
+  }
+
+  @if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+  }
+
+  @if (cotacoesVisiveis().length > 0) {
+    <div class="cotacoes-grid">
+      @for (moeda of cotacoesVisiveis(); track moeda.codigo) {
+        <article class="moeda-card">
+          <div class="moeda-titulo">
+            <span aria-hidden="true">{{ moeda.simbolo }}</span>
+            <h3>{{ moeda.nome }}</h3>
+          </div>
+          <div class="valor">
+            R$ {{ formatarValor(moeda.cotacao.bid) }}
+          </div>
+          <div class="detalhes">
+            <span>Compra: R$ {{ formatarValor(moeda.cotacao.bid) }}</span>
+            <span>Venda: R$ {{ formatarValor(moeda.cotacao.ask) }}</span>
+          </div>
+          <small>
+            Variação: {{ moeda.cotacao.pctChange }}%
+          </small>
+        </article>
+      }
+    </div>
+  } @else if (!carregando() && !erro()) {
+    <p class="feedback">Nenhuma cotação disponível no momento.</p>
+  }
+</section>

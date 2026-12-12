@@ -7,6 +7,8 @@ import { FirebaseConfigService } from './services/firebase-config.service';
 import type { PerfilUsuario } from './services/usuarios-firebase.service';
 import { UsuariosFirebaseService } from './services/usuarios-firebase.service';
 import { vi } from 'vitest';
+import { of } from 'rxjs';
+import { CotacaoMoedasService } from './services/cotacao_moeda_service';
 
 describe('App', () => {
   let currentUser: WritableSignal<{
@@ -48,6 +50,25 @@ describe('App', () => {
             },
           },
         },
+        {
+          provide: CotacaoMoedasService,
+          useValue: {
+            consultarCotacoes: () =>
+              of({
+                USDBRL: {
+                  code: 'USD',
+                  codein: 'BRL',
+                  name: 'Dólar Americano/Real Brasileiro',
+                  bid: '5.10',
+                  ask: '5.11',
+                  high: '5.15',
+                  low: '5.08',
+                  pctChange: '0.2',
+                  create_date: '2026-12-12 12:00:00',
+                },
+              }),
+          },
+        },
       ],
     }).compileComponents();
   });
@@ -75,6 +96,9 @@ describe('App', () => {
     expect(compiled.querySelector('.logout-action')?.textContent).toContain('Logout');
     expect(Array.from(compiled.querySelectorAll('nav a')).map((link) => link.textContent?.trim()))
       .toEqual(['Clientes', 'Produtos', 'Pedidos', 'Workflow Pedidos', 'Dashboard', 'Usuários']);
+    expect(compiled.querySelector('nav + app-panel-moedas')).not.toBeNull();
+    expect(compiled.querySelector('.cotacoes-container h2')?.textContent)
+      .toContain('Cotação das moedas');
   });
 
   it('should show an unauthenticated message and restore the authenticated state reactively', () => {

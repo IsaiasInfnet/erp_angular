@@ -13,10 +13,11 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { FirebaseConfigService } from './services/firebase-config.service';
 import type { PerfilUsuario } from './services/usuarios-firebase.service';
 import { firebaseErrorMessage } from './shared/firebase-error';
+import { PanelMoedas } from './components/cotacao_moedas/panel_moedas';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, PanelMoedas],
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
